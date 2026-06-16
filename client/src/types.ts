@@ -34,3 +34,13 @@ export interface SatisfactionSummary {
   distribution: { rating: number; count: number }[];
 }
 export interface Overview { total: number; pending: number; processing: number; resolved: number; }
+
+export interface ReplyTemplate {
+  id: number;
+  title: string;
+  content: string;
+  type: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}

@@ -9,6 +9,7 @@ import MyTickets from './pages/MyTickets';
 import TicketDetail from './pages/TicketDetail';
 import StaffDashboard from './pages/StaffDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import AdminTemplates from './pages/AdminTemplates';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -51,6 +52,7 @@ export default function App() {
         <Route path="/ticket/:id" element={user ? <TicketDetail user={user} /> : <Navigate to="/login" />} />
         <Route path="/staff" element={user?.role === 'staff' ? <StaffDashboard /> : <Navigate to="/login" />} />
         <Route path="/admin" element={user?.role === 'admin' ? <AdminDashboard /> : <Navigate to="/login" />} />
+        <Route path="/admin/templates" element={user?.role === 'admin' ? <AdminTemplates /> : <Navigate to="/login" />} />
         <Route path="*" element={<Navigate to={user ? getDefaultRoute(user) : '/login'} />} />
       </Routes>
     </BrowserRouter>

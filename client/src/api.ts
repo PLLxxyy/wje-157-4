@@ -51,4 +51,14 @@ export const api = {
   getStatsMonthly: () => request<unknown[]>('/admin/stats/monthly'),
   getStatsSatisfaction: () => request<unknown>('/admin/stats/satisfaction'),
   getStatsOverview: () => request<unknown>('/admin/stats/overview'),
+
+  getReplyTemplates: () => request<unknown[]>('/complaints/templates'),
+
+  getAdminTemplates: () => request<unknown[]>('/admin/templates'),
+  createAdminTemplate: (data: { title: string; content: string; type?: string; sort_order?: number }) =>
+    request<unknown>('/admin/templates', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdminTemplate: (id: number, data: { title?: string; content?: string; type?: string; sort_order?: number }) =>
+    request<unknown>(`/admin/templates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdminTemplate: (id: number) =>
+    request<unknown>(`/admin/templates/${id}`, { method: 'DELETE' }),
 };

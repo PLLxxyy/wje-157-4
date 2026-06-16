@@ -34,6 +34,16 @@ db.exec(`
     updated_at TEXT DEFAULT (datetime('now','localtime')),
     FOREIGN KEY (user_id) REFERENCES users(id)
   );
+
+  CREATE TABLE IF NOT EXISTS reply_templates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    type TEXT,
+    sort_order INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT (datetime('now','localtime')),
+    updated_at TEXT DEFAULT (datetime('now','localtime'))
+  );
 `);
 
 // Seed：如果 users 表为空则插入测试数据
@@ -176,6 +186,36 @@ if (userCount === 0) {
   insertMany(seedComplaints);
 
   console.log('[DB] Seed data inserted: 3 users, 8 complaints');
+}
+
+// Seed：如果 reply_templates 表为空则插入初始模板
+const templateCount = (db.prepare('SELECT COUNT(*) as cnt FROM reply_templates').get() as { cnt: number }).cnt;
+
+if (templateCount === 0) {
+  const insertTemplate = db.prepare(`
+    INSERT INTO reply_templates (title, content, type, sort_order)
+    VALUES (?, ?, ?, ?)
+  `);
+
+  const seedTemplates = [
+    { title: '已受理告知', content: '您好，您的投诉已受理，我们将尽快核实处理，请耐心等待。', type: '通用', sort_order: 1 },
+    { title: '处理中告知', content: '您好，您反映的问题正在核实处理中，我们会在三个工作日内给予答复。', type: '通用', sort_order: 2 },
+    { title: '司机态度致歉', content: '您好，非常抱歉给您带来不好的乘车体验。我们已对当班司机进行批评教育，并将其纳入服务质量考核，后续会加强司机服务礼仪培训，感谢您的监督与反馈。', type: '司机态度', sort_order: 3 },
+    { title: '到站不准时致歉', content: '您好，关于您反映的到站不准时问题，我们已核实相关时段的运营情况，将优化调度计划，尽量确保准点发车。感谢您的宝贵建议。', type: '到站不准时', sort_order: 4 },
+    { title: '车厢卫生反馈', content: '您好，感谢您对车厢卫生问题的反馈。我们已安排清洁人员对该车辆进行深度清洁，并会加强日常卫生检查频次，为乘客提供整洁的乘车环境。', type: '车厢卫生', sort_order: 5 },
+    { title: '站点设施维修', content: '您好，您反映的站点设施损坏问题我们已记录，将尽快安排人员现场勘查并进行维修，保障乘客候车安全与便利。感谢您的反馈。', type: '站点设施损坏', sort_order: 6 },
+    { title: '建议采纳感谢', content: '您好，非常感谢您的宝贵建议！我们已将您的建议提交相关部门评估，如有调整会及时公示。感谢您对公交事业的关心与支持。', type: '其他建议', sort_order: 7 },
+    { title: '满意度回访', content: '您好，请问您对本次处理结果是否满意？如有其他问题欢迎随时反馈，我们将持续改进服务质量。', type: '通用', sort_order: 8 },
+  ];
+
+  const insertTemplates = db.transaction((rows: typeof seedTemplates) => {
+    for (const r of rows) {
+      insertTemplate.run(r.title, r.content, r.type, r.sort_order);
+    }
+  });
+  insertTemplates(seedTemplates);
+
+  console.log('[DB] Seed data inserted: 8 reply templates');
 }
 
 export default db;

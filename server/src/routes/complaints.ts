@@ -5,6 +5,12 @@ import { Complaint, ComplaintStatus, JwtPayload } from '../types';
 
 const router = Router();
 
+// 回复模板列表（客服/管理员）
+router.get('/templates', authMiddleware, roleGuard('staff', 'admin'), (_req: Request, res: Response) => {
+  const rows = db.prepare('SELECT * FROM reply_templates ORDER BY sort_order ASC, id ASC').all();
+  res.json(rows);
+});
+
 // 生成工单号
 function generateTicketNo(): string {
   const now = new Date();

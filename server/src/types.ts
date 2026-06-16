@@ -31,6 +31,16 @@ export interface ComplaintWithUsername extends Complaint {
   username: string;
 }
 
+export interface ReplyTemplate {
+  id: number;
+  title: string;
+  content: string;
+  type: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface JwtPayload {
   id: number;
   username: string;

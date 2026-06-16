@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { Complaint, ComplaintStatus, ComplaintType } from '../types';
+import { Complaint, ComplaintStatus, ComplaintType, ReplyTemplate } from '../types';
 
 const complaintTypes: ComplaintType[] = ['司机态度', '到站不准时', '车厢卫生', '站点设施损坏', '其他建议'];
 const statusOptions: ComplaintStatus[] = ['待受理', '处理中', '已回复'];
@@ -17,12 +17,22 @@ export default function StaffDashboard() {
   const [filterRoute, setFilterRoute] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [routes, setRoutes] = useState<string[]>([]);
+  const [templates, setTemplates] = useState<ReplyTemplate[]>([]);
 
   // 处理弹窗
   const [modal, setModal] = useState<Complaint | null>(null);
   const [replyText, setReplyText] = useState('');
   const [newStatus, setNewStatus] = useState<ComplaintStatus>('处理中');
   const [processLoading, setProcessLoading] = useState(false);
+
+  const loadTemplates = async () => {
+    try {
+      const data = await api.getReplyTemplates() as ReplyTemplate[];
+      setTemplates(data);
+    } catch {
+      // 忽略模板加载错误，不影响主要功能
+    }
+  };
 
   const loadTickets = async () => {
     setLoading(true);
@@ -42,11 +52,20 @@ export default function StaffDashboard() {
   };
 
   useEffect(() => { loadTickets(); }, [filterType, filterRoute, filterStatus]);
+  useEffect(() => { loadTemplates(); }, []);
 
   const openModal = (ticket: Complaint) => {
     setModal(ticket);
     setReplyText(ticket.reply || '');
     setNewStatus(ticket.status === '待受理' ? '处理中' : ticket.status);
+  };
+
+  const handleTemplateSelect = (templateId: string) => {
+    if (!templateId) return;
+    const tpl = templates.find(t => t.id === Number(templateId));
+    if (tpl) {
+      setReplyText(tpl.content);
+    }
   };
 
   const handleProcess = async () => {
@@ -143,6 +162,18 @@ export default function StaffDashboard() {
               <select value={newStatus} onChange={e => setNewStatus(e.target.value as ComplaintStatus)}>
                 {statusOptions.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
+            </div>
+            <div className="form-group">
+              <label>回复模板</label>
+              <select onChange={e => handleTemplateSelect(e.target.value)} defaultValue="">
+                <option value="">请选择模板...</option>
+                {templates.map(tpl => (
+                  <option key={tpl.id} value={tpl.id}>
+                    {tpl.type ? `[${tpl.type}] ` : ''}{tpl.title}
+                  </option>
+                ))}
+              </select>
+              <p style={{ fontSize: 12, color: '#999', marginTop: 4 }}>选择模板可快速填充回复内容</p>
             </div>
             <div className="form-group">
               <label>处理意见</label>

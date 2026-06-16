@@ -34,7 +34,10 @@ export default function Header({ user, onLogout }: Props) {
             <Link to="/staff" className={isActive('/staff')}>工单处理</Link>
           )}
           {user.role === 'admin' && (
-            <Link to="/admin" className={isActive('/admin')}>统计后台</Link>
+            <>
+              <Link to="/admin" className={isActive('/admin')}>统计后台</Link>
+              <Link to="/admin/templates" className={isActive('/admin/templates')}>回复模板</Link>
+            </>
           )}
           <button onClick={onLogout}>退出</button>
         </nav>
